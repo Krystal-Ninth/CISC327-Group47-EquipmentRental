@@ -29,6 +29,3 @@ jobs:
         working-directory: equipment-rental-management
         run: |
           python -m pytest -v --cov=app --cov-report=term-missing --cov-fail-under=90
-
-      - name: Install Playwright Browsers
-        run: python -m playwright install chromium
