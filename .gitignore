@@ -17,3 +17,4 @@ Thumbs.db
 
 htmlcov/
 .coverage
+test-results/
