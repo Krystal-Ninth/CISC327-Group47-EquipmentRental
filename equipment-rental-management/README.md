@@ -7,10 +7,27 @@ databases.
 
 ## Setup
 
-```bash
+Use Python 3.10 or newer. For E2E tests, install Playwright and its Chromium
+browser. For Docker, install Docker Desktop on Windows/macOS or Docker Engine
+on Linux and start the engine. Port 5000 must be available.
+
+Run the commands below from the `equipment-rental-management` folder.
+
+Create and activate a virtual environment on Windows PowerShell.
+
+```powershell
 python -m venv .venv
-source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+.\.venv\Scripts\Activate.ps1
+```
+
+On macOS/Linux, activate it with `source .venv/bin/activate`.
+
+Install dependencies and Chromium, then start the local application.
+
+```bash
+python -m pip install -r requirements.txt
+python -m pip install pytest-playwright
+python -m playwright install chromium
 python run.py
 ```
 
@@ -67,7 +84,62 @@ no renter record. The return remains successful in either case.
 
 ## Tests
 
+Run the existing API and application tests with the virtual environment active.
+
 ```bash
-pytest
+python -m pytest tests --ignore=tests/e2e
 ```
+
+## Browser E2E tests
+
+Keep the local Flask server running in one terminal. Open a second terminal
+in the project folder, activate the virtual environment, and run the browser
+tests against `http://localhost:5000`.
+
+```bash
+python -m pytest tests/e2e -v --headed
+```
+
+The tests use Chromium to interact with the web forms and check the results
+on the pages. Each test creates its own data. Record the browser automation
+and the terminal results together for the assignment screen recording.
+
+## Docker
+
+Run these commands from the project folder containing `Dockerfile` and
+`requirements.txt`. Stop the local Flask server with Ctrl+C before starting
+the container so port 5000 is free.
+
+Build the image and run the container.
+
+```bash
+docker --version
+docker build -t cisc327-a4 .
+docker run --rm --name cisc327-a4 -p 5000:5000 cisc327-a4
+```
+
+The application listens on `0.0.0.0:5000` inside the container. The port
+mapping makes the HTML interface available at `http://localhost:5000/` on
+the host. Open the Equipment, Renters, or Rentals page to verify access.
+
+In a second terminal, check the running container and run the same E2E
+tests from the project folder with the host virtual environment active.
+
+```bash
+docker ps --filter name=cisc327-a4
+python -m pytest tests/e2e -v --headed
+```
+
+Compare the results with the local Flask run and save the terminal results
+and Docker build/run screenshots for the report.
+
+Stop the container from another terminal when finished.
+
+```bash
+docker stop cisc327-a4
+```
+
+The `--rm` option removes the container after it stops. All application data
+is stored in memory and is lost when the application or container stops or
+restarts. A new container starts with empty data.
 
