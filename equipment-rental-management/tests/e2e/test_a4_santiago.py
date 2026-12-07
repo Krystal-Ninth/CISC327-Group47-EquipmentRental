@@ -10,7 +10,7 @@ def page(browser: Browser):
     context.close()
 
 # --- WORKFLOW 1: SUCCESS CASE ---
-# Check out and return equipment, verifying the return date and available stock.
+# Checks out and return equipment, verifying the return date and available stock.
 def test_checkout_and_return_equipment_success(page: Page):
     today_str = date.today().strftime("%Y-%m-%d")
 
@@ -18,7 +18,6 @@ def test_checkout_and_return_equipment_success(page: Page):
     equipment_name = f"Kayak_{unique_suffix}"
     renter_name = f"RenterA_{unique_suffix}"
     renter_email = f"renterA_{unique_suffix}@example.com"
-
 
     # Creates an equipment item and a renter profile 
     page.goto("http://localhost:5000/ui/equipment")
