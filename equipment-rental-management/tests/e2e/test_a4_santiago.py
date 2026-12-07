@@ -48,7 +48,11 @@ def test_checkout_and_return_equipment_success(page: Page):
     page.locator('form:has(input[name="equipment_id"]) button[type="submit"]').click()
     
     # Verifys checkout row exists and contains today's checkout date
-    rental_row = page.locator(f"tr:has-text('{equipment_id}'):has-text('{renter_id}')")
+    rental_row = (
+        page.locator("tr")
+        .filter(has=page.locator("td").get_by_text(equipment_id, exact=True))
+        .filter(has=page.locator("td").get_by_text(renter_id, exact=True))
+    )
     expect(rental_row).to_contain_text(today_str)
     
     # Verifys stock decreased by checking the equipment row
@@ -58,11 +62,15 @@ def test_checkout_and_return_equipment_success(page: Page):
 
     # Goes back to rentals and returns the equipment
     page.goto("http://localhost:5000/ui/rentals")
-    specific_rental_row = page.locator(f"tr:has-text('{equipment_id}'):has-text('{renter_id}')")
-    specific_rental_row.locator("button:has-text('Return')").click() 
+    specific_rental_row = (
+        page.locator("tr")
+        .filter(has=page.locator("td").get_by_text(equipment_id, exact=True))
+        .filter(has=page.locator("td").get_by_text(renter_id, exact=True))
+    )
+    specific_rental_row.locator("button:has-text('Return')").click()  
 
     # Verifys the return date 
-    expect(specific_rental_row).to_contain_text(today_str)
+    expect(specific_rental_row.locator("td").nth(5)).to_have_text(today_str)
     
     # Verifys the stock successfully returned back to 5
     page.goto("http://localhost:5000/ui/equipment")
