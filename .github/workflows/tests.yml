@@ -25,7 +25,14 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      - name: Install Chromium
+        run: python -m playwright install --with-deps chromium
+
       - name: Run pytest with coverage
         working-directory: equipment-rental-management
         run: |
+          python -m flask --app run run --host 127.0.0.1 --port 5000 > /tmp/cisc327-flask.log 2>&1 &
+          flask_pid=$!
+          trap 'kill "$flask_pid"' EXIT
+          curl --retry 20 --retry-connrefused --retry-delay 1 --fail --silent --output /dev/null http://127.0.0.1:5000/
           python -m pytest -v --cov=app --cov-report=term-missing --cov-fail-under=90
